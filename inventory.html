@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory - Shop POS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell no-print">
+  <aside class="sidebar">
+    <div class="brand">TUCK SHOP POS</div>
+    <nav class="tabs">
+      <a href="index.html" class="tab-btn">Counter</a>
+      <a href="inventory.html" class="tab-btn active">Inventory</a>
+      <a href="expenses.html" class="tab-btn">Expenses</a>
+      <a href="reports.html" class="tab-btn">Reports</a>
+      <a href="settings.html" class="tab-btn">Print Settings</a>
+    </nav>
+    <div id="sidebar-datetime" class="sidebar-footer" aria-live="polite">
+      <div id="sidebar-time" class="sidebar-time">--:--:--</div>
+      <div id="sidebar-date" class="sidebar-date">----/--/--</div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <div class="inv-toolbar">
+      <button type="button" class="btn sm" onclick="setAllInventorySections(true)">Minimize All</button>
+      <button type="button" class="btn sm primary" onclick="setAllInventorySections(false)">Maximize All</button>
+    </div>
+
+    <section id="tab-inventory" class="tab-content active">
+      <!-- CATEGORIES -->
+      <div class="card" id="sec-categories">
+        <div class="card-head">
+          <h3>Categories</h3>
+          <div class="row-gap">
+            <input type="text" id="cat-filter" class="filter-input" placeholder="Search category..." oninput="renderCategories()">
+            <button type="button" class="btn sec-toggle-btn" data-target="sec-categories" onclick="toggleSectionMinimize('sec-categories', this)">Minimize</button>
+          </div>
+        </div>
+        <div class="sec-body">
+          <form id="cat-form" class="form-grid" onsubmit="saveCategory(event)">
+            <input type="hidden" id="cat-id">
+            <input type="text" id="cat-name" placeholder="Category name (e.g. Dairy, Electronics)" oninput="forceCategoryUppercase(this)" required>
+            <div class="row-gap">
+              <button type="submit" class="btn primary">Save Category</button>
+              <button type="button" class="btn" onclick="resetCategoryForm()">Clear</button>
+            </div>
+          </form>
+          <div class="table-wrap mt">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Items</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="cat-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADD / EDIT PRODUCT -->
+      <div class="card mt" id="sec-add-product">
+        <div class="card-head">
+          <h3>Add / Edit Product</h3>
+          <button type="button" class="btn sec-toggle-btn" data-target="sec-add-product" onclick="toggleSectionMinimize('sec-add-product', this)">Minimize</button>
+        </div>
+        <div class="sec-body">
+          <form id="prod-form" class="form-grid" onsubmit="saveProduct(event)">
+            <input type="hidden" id="p-id">
+            <input type="hidden" id="p-exp">
+            <div class="field-group">
+              <label class="field-hint" for="p-barcode">Barcode</label>
+              <input type="text" id="p-barcode" placeholder="Auto or scan barcode">
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="p-category">Category</label>
+              <select id="p-category"><option value="">-- Category --</option></select>
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="p-unit">Unit</label>
+              <select id="p-unit">
+                <option value="pcs">pcs</option>
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="liter">liter</option>
+                <option value="ml">ml</option>
+                <option value="box">box</option>
+                <option value="pack">pack</option>
+                <option value="dozen">dozen</option>
+                <option value="meter">meter</option>
+                <option value="pair">pair</option>
+                <option value="cup">cup</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="p-name">Product Name</label>
+              <input type="text" id="p-name" placeholder="Product Name" required>
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="p-buy">Purchasing Price</label>
+              <input type="number" id="p-buy" placeholder="Purchasing Price" step="0.01" min="0" required>
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="p-sell">Selling Price</label>
+              <input type="number" id="p-sell" placeholder="Selling Price" step="0.01" min="0" required>
+            </div>
+            <div class="row-gap">
+              <button type="submit" class="btn primary">Save Product</button>
+              <button type="button" class="btn" onclick="resetProdForm()">Reset</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ADD STOCK TO EXISTING PRODUCT (RESTOCK) -->
+      <div class="card mt" id="sec-add-stock">
+        <div class="card-head">
+          <h3>Add Stock to Existing Product</h3>
+          <button type="button" class="btn sec-toggle-btn" data-target="sec-add-stock" onclick="toggleSectionMinimize('sec-add-stock', this)">Minimize</button>
+        </div>
+        <div class="sec-body">
+          <form id="stock-add-form" class="form-grid" onsubmit="addInventoryStock(event)">
+            <div class="field-group">
+              <label class="field-hint" for="stk-add-search">Search / Scan Product</label>
+              <input type="text" id="stk-add-search" placeholder="Search name or barcode..." oninput="filterRestockProducts()">
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="stk-add-prod">Select Product</label>
+              <select id="stk-add-prod" onchange="syncStockDefaults()" required>
+                <option value="">-- Select Product --</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="stk-add-qty">Add Quantity</label>
+              <input type="number" id="stk-add-qty" placeholder="Add Quantity" step="0.01" min="0.01" oninput="updateRestockPreview()" required>
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="stk-add-cost">New Stock Unit Cost (Optional)</label>
+              <input type="number" id="stk-add-cost" placeholder="New Stock Unit Cost" step="0.01" min="0" oninput="updateRestockPreview()">
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="stk-add-sell">Update Selling Price (Optional)</label>
+              <input type="number" id="stk-add-sell" placeholder="Update Selling Price" step="0.01" min="0">
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="stk-add-exp">Expiry Date (Optional)</label>
+              <input type="date" id="stk-add-exp">
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="stk-add-note">Note (Optional)</label>
+              <input type="text" id="stk-add-note" placeholder="Supplier / Batch note">
+            </div>
+            <div class="row-gap">
+              <button type="submit" class="btn success">Add Stock &amp; Record Expense</button>
+            </div>
+          </form>
+
+          <div class="stats stats-4 mt" id="restock-avg-preview">
+            <div class="stat-box">
+              <span>Current Stock @ Avg Cost</span>
+              <strong id="stk-prev-info">0.00 @ 0.00</strong>
+            </div>
+            <div class="stat-box">
+              <span>Final Stock After Add</span>
+              <strong id="stk-final-qty">0.00</strong>
+            </div>
+            <div class="stat-box">
+              <span>New Avg Purchasing Price</span>
+              <strong id="stk-new-avg-cost">0.00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CURRENT STOCK -->
+      <div class="card mt" id="sec-current-stock">
+        <div class="card-head">
+          <h3>Current Stock</h3>
+          <div class="row-gap">
+            <button type="button" class="btn sm primary" onclick="printInventoryStock()">Print Stock</button>
+            <select id="stock-cat-filter" class="cat-select" onchange="renderStock()">
+              <option value="">All Categories</option>
+            </select>
+            <input type="text" id="stock-filter" class="filter-input" placeholder="Search stock..." oninput="renderStock()">
+            <button type="button" class="btn sec-toggle-btn" data-target="sec-current-stock" onclick="toggleSectionMinimize('sec-current-stock', this)">Minimize</button>
+          </div>
+        </div>
+        <div class="sec-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Barcode</th>
+                  <th>Category</th>
+                  <th>Name</th>
+                  <th>Unit</th>
+                  <th>Purchasing Price</th>
+                  <th>Selling Price</th>
+                  <th>Stock</th>
+                  <th>Expiry Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="stock-body"></tbody>
+            </table>
+          </div>
+
+          <div class="stats mt">
+            <div class="stat-box">
+              <span>Total Stock Purchasing Price</span>
+              <strong id="total-stock-purchase-price">0.00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DISCARDED / EXPIRED STOCK LOG -->
+      <div class="card mt" id="sec-discarded-stock">
+        <div class="card-head">
+          <h3>Discarded / Expired Stock Log</h3>
+          <button type="button" class="btn sec-toggle-btn" data-target="sec-discarded-stock" onclick="toggleSectionMinimize('sec-discarded-stock', this)">Minimize</button>
+        </div>
+        <div class="sec-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody id="discard-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARCODE STICKER PRINT MODAL -->
+      <div id="sticker-modal" class="card mt hidden">
+        <div class="card-head">
+          <h3>Print Barcode Stickers</h3>
+          <button type="button" class="btn sm" onclick="closeStickerBox()">Close</button>
+        </div>
+        <div class="sec-body">
+          <input type="hidden" id="stk-prod-id">
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-hint">Product</label>
+              <input type="text" id="stk-prod-name" readonly>
+            </div>
+            <div class="field-group">
+              <label class="field-hint">Barcode</label>
+              <input type="text" id="stk-code-view" readonly>
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="stk-qty">Number of Stickers</label>
+              <input type="number" id="stk-qty" value="1" min="1" max="500">
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="stk-size-modal">Sticker Size</label>
+              <select id="stk-size-modal">
+                <option value="50x25">50mm x 25mm (Thermal)</option>
+                <option value="38x25">38mm x 25mm (Small Thermal)</option>
+                <option value="A4">A4 Sheet Labels</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-hint" for="stk-price-modal">Show Price on Sticker</label>
+              <select id="stk-price-modal">
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+              </select>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="btn success" onclick="printBarcodeStickers()">Print Stickers</button>
+              <button type="button" class="btn" onclick="closeStickerBox()">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- RECEIPT PRINT TEMPLATE -->
+<div id="receipt" class="receipt">
+  <div class="center">
+    <img id="r-logo" src="" alt="Shop Logo" style="max-height:48px;max-width:100%;object-fit:contain;display:none;margin:0 auto 6px;">
+    <strong id="r-shop">SHOP RECEIPT</strong>
+    <div id="r-contact"></div>
+    <div id="r-address"></div>
+  </div>
+  <div id="r-meta"></div>
+  <hr>
+  <div id="r-items"></div>
+  <hr>
+  <div id="r-totals"></div>
+  <div class="center mt">Thank You!</div>
+</div>
+
+<div id="sticker-sheet" class="sticker-sheet"></div>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Counter - Shop POS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell no-print">
+  <aside class="sidebar">
+    <div class="brand">TUCK SHOP POS</div>
+    <nav class="tabs" aria-label="Main Navigation">
+      <a href="index.html" class="tab-btn active">Counter</a>
+      <a href="inventory.html" class="tab-btn">Inventory</a>
+      <a href="expenses.html" class="tab-btn">Expenses</a>
+      <a href="reports.html" class="tab-btn">Reports</a>
+      <a href="settings.html" class="tab-btn">Print Settings</a>
+    </nav>
+    <div id="sidebar-datetime" class="sidebar-footer" aria-live="polite">
+      <div id="sidebar-time" class="sidebar-time">--:--:--</div>
+      <div id="sidebar-date" class="sidebar-date">----/--/--</div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <section id="tab-pos" class="tab-content active">
+      <div class="pos-grid">
+        <!-- LEFT / MAIN: TOUCH CATEGORIES + BARCODE SEARCH + PRODUCT TILES -->
+        <div class="card">
+          <div class="pos-touch-top">
+            <div class="row-gap">
+              <input type="text" id="pos-search" placeholder="Scan barcode or search item..." oninput="renderSearch()" autofocus>
+              <select id="pos-cat-filter" class="cat-select" onchange="syncTouchCategoryFromSelect()">
+                <option value="">All Categories</option>
+              </select>
+              <button type="button" class="btn warn nowrap" onclick="holdCurrentBill()">Hold (<span id="held-count">0</span>)</button>
+            </div>
+
+            <!-- Touch Screen Category Buttons Bar -->
+            <div id="touch-category-bar" class="touch-cat-bar" aria-label="Touch Categories">
+              <button type="button" class="touch-cat-btn active" data-cat="" onclick="selectTouchCategory('', this)">All Items</button>
+            </div>
+          </div>
+
+          <div id="held-list" class="held-strip"></div>
+          <div id="search-results" class="search-list"></div>
+        </div>
+
+        <!-- RIGHT: CURRENT BILL, TOUCH KEYPAD, CHECKOUT & BOTTOM RETURN -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Current Bill</h3>
+            <div class="row-gap">
+              <button type="button" class="btn sm danger" onclick="clearCart()">Clear</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="cart-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cart-body"></tbody>
+            </table>
+          </div>
+
+          <div class="summary">
+            <div class="sum-row">
+              <span>Subtotal</span>
+              <strong id="cart-sub">0.00</strong>
+            </div>
+            <div class="sum-row">
+              <label for="cart-disc-pct">Discount (%)</label>
+              <input type="number" id="cart-disc-pct" value="0" min="0" max="100" step="0.01" oninput="renderCart()">
+            </div>
+            <div class="sum-row">
+              <span>Discount Amount</span>
+              <strong id="cart-disc-amt">0.00</strong>
+            </div>
+            <div class="sum-row grand">
+              <span>Grand Total</span>
+              <strong id="cart-total">0.00</strong>
+            </div>
+            <div class="sum-row">
+              <label for="cart-pay-method">Payment Method</label>
+              <select id="cart-pay-method">
+                <option value="cash">Cash</option>
+                <option value="online">Online</option>
+              </select>
+            </div>
+
+            <!-- Touch Quick Cash Keypad -->
+            <div class="touch-quick-pad">
+              <button type="button" class="btn" onclick="setQuickPaid(20)">20</button>
+              <button type="button" class="btn" onclick="setQuickPaid(50)">50</button>
+              <button type="button" class="btn" onclick="setQuickPaid(100)">100</button>
+              <button type="button" class="btn" onclick="setQuickPaid(200)">200</button>
+              <button type="button" class="btn" onclick="setQuickPaid(500)">500</button>
+              <button type="button" class="btn primary" onclick="setExactPaid()">Exact</button>
+            </div>
+
+            <div class="sum-row">
+              <label for="cart-paid">Amount Paid</label>
+              <input type="number" id="cart-paid" value="0" min="0" step="0.01" oninput="updateBillBalance()">
+            </div>
+            <div class="sum-row">
+              <span id="cart-bal-label">Change</span>
+              <strong id="cart-balance">0.00</strong>
+            </div>
+          </div>
+
+          <div class="checkout-actions">
+            <button type="button" class="btn primary" onclick="checkout(false)">Complete Sale</button>
+            <button type="button" class="btn success" onclick="checkout(true)">Complete &amp; Print</button>
+          </div>
+
+          <div class="bottom-return-wrap">
+            <button type="button" class="btn warn bottom-return-btn" onclick="toggleCounterReturn()">Return Item</button>
+          </div>
+
+          <div id="counter-return-box" class="return-box hidden">
+            <div class="form-grid">
+              <input type="number" id="ret-inv-id" placeholder="Invoice #">
+              <div class="ret-search-wrap">
+                <input type="hidden" id="ret-prod-id">
+                <input type="text" id="ret-prod-search" placeholder="Scan barcode or search item..." oninput="handleReturnSearchInput()" onkeydown="handleReturnSearchKeydown(event)" autocomplete="off">
+              </div>
+              <input type="number" id="ret-qty" placeholder="Return Qty" min="0.01" step="0.01" onkeydown="handleReturnQtyKeydown(event)">
+              <button type="button" class="btn sm primary" onclick="processCounterReturn()">Process Return</button>
+              <button type="button" class="btn sm" onclick="toggleCounterReturn()">Cancel</button>
+            </div>
+
+            <div id="ret-selected-info" class="ret-picked-badge hidden">
+              <span>Selected: <strong id="ret-selected-name">None</strong></span>
+              <span id="ret-selected-meta" style="color:#92400e;"></span>
+            </div>
+
+            <div id="ret-search-results" class="ret-suggestions hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- RECEIPT PRINT TEMPLATE -->
+<div id="receipt" class="receipt">
+  <div class="center">
+    <img id="r-logo" src="" alt="Shop Logo" style="max-height:48px;max-width:100%;object-fit:contain;display:none;margin:0 auto 6px;">
+    <strong id="r-shop">SHOP RECEIPT</strong>
+    <div id="r-contact"></div>
+    <div id="r-address"></div>
+  </div>
+  <div id="r-meta"></div>
+  <hr>
+  <div id="r-items"></div>
+  <hr>
+  <div id="r-totals"></div>
+  <div class="center mt">Thank You!</div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports - Shop POS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell no-print">
+  <aside class="sidebar">
+    <div class="brand">TUCK SHOP POS</div>
+    <nav class="tabs">
+      <a href="index.html" class="tab-btn">Counter</a>
+      <a href="inventory.html" class="tab-btn">Inventory</a>
+      <a href="expenses.html" class="tab-btn">Expenses</a>
+      <a href="reports.html" class="tab-btn active">Reports</a>
+      <a href="settings.html" class="tab-btn">Print Settings</a>
+    </nav>
+    <div id="sidebar-datetime" class="sidebar-footer" aria-live="polite">
+      <div id="sidebar-time" class="sidebar-time">--:--:--</div>
+      <div id="sidebar-date" class="sidebar-date">----/--/--</div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <section id="tab-report" class="tab-content active">
+      <!-- Date & Payment Method Filter -->
+      <div class="card">
+        <h3>Date-to-Date Report Filter</h3>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="rep-from" class="field-hint">From Date</label>
+            <input type="date" id="rep-from" onchange="runDateReport()">
+          </div>
+          <div class="field-group">
+            <label for="rep-to" class="field-hint">To Date</label>
+            <input type="date" id="rep-to" onchange="runDateReport()">
+          </div>
+          <div class="field-group">
+            <label for="rep-method" class="field-hint">Payment Method</label>
+            <select id="rep-method" onchange="runDateReport()">
+              <option value="all">All (Cash & Online)</option>
+              <option value="cash">Cash</option>
+              <option value="online">Online</option>
+            </select>
+          </div>
+          <button type="button" class="btn primary" onclick="runDateReport()">Generate Report</button>
+          <button type="button" class="btn" onclick="resetReportDates()">Today</button>
+        </div>
+      </div>
+
+      <!-- Main Financial Summary -->
+      <div class="stats stats-4 mt">
+        <div class="stat-box">
+          <span>Period Sales</span>
+          <strong id="rep-rev">0.00</strong>
+        </div>
+        <div class="stat-box">
+          <span>Period Expenses</span>
+          <strong id="rep-exp">0.00</strong>
+        </div>
+        <div class="stat-box">
+          <span>Net Profit</span>
+          <strong id="rep-prof">0.00</strong>
+        </div>
+        <div class="stat-box">
+          <span>Stock Value</span>
+          <strong id="rep-stock-val">0.00</strong>
+        </div>
+      </div>
+
+      <!-- Invoices in Selected Range -->
+      <div class="card mt">
+        <h3>Invoices in Selected Range</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Date & Time</th>
+                <th>Buyer</th>
+                <th>Method</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="sales-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Invoice Items & Return -->
+      <div id="sale-detail" class="card mt hidden">
+        <div class="card-head">
+          <h3>Invoice Items & Return</h3>
+          <button type="button" class="btn sm" onclick="document.getElementById('sale-detail').classList.add('hidden')">Close</button>
+        </div>
+        <div id="sale-items-box"></div>
+      </div>
+
+    </section>
+  </div>
+</div>
+
+<!-- RECEIPT PRINT TEMPLATE -->
+<div id="receipt" class="receipt">
+  <div class="center">
+    <strong id="r-shop">SHOP RECEIPT</strong>
+    <div id="r-contact"></div>
+    <div id="r-address"></div>
+  </div>
+  <div id="r-meta"></div>
+  <hr>
+  <div id="r-items"></div>
+  <hr>
+  <div id="r-totals"></div>
+  <div class="center mt">Thank You!</div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

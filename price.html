@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Price Check</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --mart-bg: #f1f5f9;
+      --mart-surface: #ffffff;
+      --mart-blue: #0f4c81;
+      --mart-blue-dark: #092c4c;
+      --mart-green: #0e9f6e;
+      --mart-green-soft: #ecfdf5;
+      --mart-amber: #f59e0b;
+      --mart-amber-soft: #fffbeb;
+      --mart-red: #dc2626;
+      --mart-border: #cbd5e1;
+      --mart-text: #0f172a;
+      --mart-muted: #64748b;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .fullpage-kiosk {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: clamp(16px, 3vw, 36px);
+      background-color: var(--mart-bg);
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.28), rgba(15, 23, 42, 0.28)),
+        url('price.webp');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-top: 6px solid var(--mart-blue);
+      border-bottom: 6px solid var(--mart-green);
+      overflow: hidden;
+    }
+
+    .fullpage-scan-bar {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 960px;
+      flex: 0 0 auto;
+    }
+
+    #scan-barcode-input {
+      width: 100%;
+      font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+      font-weight: 800;
+      padding: 14px 18px;
+      text-align: center;
+      letter-spacing: 0.08em;
+      color: var(--mart-blue-dark);
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid var(--mart-blue);
+      border-radius: var(--radius-md, 12px);
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.18);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    #scan-barcode-input::placeholder {
+      color: var(--mart-muted);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    #scan-barcode-input:focus {
+      border-color: var(--mart-green);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(14, 159, 110, 0.25);
+    }
+
+    .fullpage-price-stage {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 auto;
+      width: 100%;
+      max-width: 960px;
+      min-height: 0;
+      margin-top: clamp(14px, 2.5vh, 28px);
+      padding: clamp(20px, 4vw, 48px) clamp(16px, 3vw, 36px);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      border: 2px solid var(--mart-border);
+      border-top: 8px solid var(--mart-blue);
+      border-radius: var(--radius-lg, 18px);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: clamp(12px, 2.5vh, 24px);
+    }
+
+    .price-status-msg {
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      font-weight: 800;
+      color: var(--mart-red);
+      min-height: 28px;
+      letter-spacing: 0.02em;
+    }
+
+    .price-product-name {
+      font-size: clamp(1.6rem, 4.5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--mart-text);
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .price-tag-amount {
+      font-size: clamp(3.2rem, 11vw, 7rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--mart-blue-dark);
+      background: linear-gradient(135deg, var(--mart-green-soft) 0%, #d1fae5 100%);
+      border: 3px solid var(--mart-green);
+      border-radius: var(--radius-lg, 18px);
+      padding: clamp(18px, 3vh, 34px) clamp(32px, 6vw, 68px);
+      box-shadow: 0 8px 20px rgba(14, 159, 110, 0.16), inset 0 -4px 0 rgba(14, 159, 110, 0.25);
+      font-variant-numeric: tabular-nums;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<main class="fullpage-kiosk">
+  <div class="fullpage-scan-bar">
+    <input
+      type="text"
+      id="scan-barcode-input"
+      placeholder="Scan Barcode..."
+      autocomplete="off"
+      autofocus
+    >
+  </div>
+
+  <section class="fullpage-price-stage" aria-live="polite">
+    <div id="price-status" class="price-status-msg"></div>
+    <div class="price-product-name" id="pc-name">Scan Item</div>
+    <div class="price-tag-amount" id="pc-sell-price">0.00</div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+<script>
+  let clearPriceTimer = null;
+  let clearInputTimer = null;
+
+  function focusScannerInput() {
+    const inp = document.getElementById("scan-barcode-input");
+    if (inp && document.activeElement !== inp) {
+      inp.focus();
+    }
+  }
+
+  function scheduleInputAutoDelete() {
+    if (clearInputTimer) clearTimeout(clearInputTimer);
+    const inp = document.getElementById("scan-barcode-input");
+    if (!inp || !inp.value) return;
+
+    clearInputTimer = setTimeout(() => {
+      if (inp) {
+        inp.value = "";
+        focusScannerInput();
+      }
+    }, 5000);
+  }
+
+  function resetPriceDisplay() {
+    if (clearPriceTimer) {
+      clearTimeout(clearPriceTimer);
+      clearPriceTimer = null;
+    }
+    if (clearInputTimer) {
+      clearTimeout(clearInputTimer);
+      clearInputTimer = null;
+    }
+
+    const inp = document.getElementById("scan-barcode-input");
+    const statusEl = document.getElementById("price-status");
+    const nameEl = document.getElementById("pc-name");
+    const priceEl = document.getElementById("pc-sell-price");
+
+    if (inp) inp.value = "";
+    if (statusEl) statusEl.textContent = "";
+    if (nameEl) nameEl.textContent = "Scan Item";
+    if (priceEl) priceEl.textContent = formatMoney(0);
+    focusScannerInput();
+  }
+
+  function findExistingProductByBarcode(code) {
+    const cleanCode = String(code || "").trim().toLowerCase();
+    if (!cleanCode) return null;
+
+    return (AppState.products || []).find(
+      (p) =>
+        String(p.barcode || "").trim().toLowerCase() === cleanCode &&
+        String(p.name || "").trim() !== ""
+    ) || null;
+  }
+
+  function handleBarcodeScanOrType(code, isEnter = false) {
+    const cleanCode = String(code || "").trim().toLowerCase();
+    const statusEl = document.getElementById("price-status");
+    const nameEl = document.getElementById("pc-name");
+    const priceEl = document.getElementById("pc-sell-price");
+    const inp = document.getElementById("scan-barcode-input");
+
+    if (!cleanCode) return;
+
+    const product = findExistingProductByBarcode(cleanCode);
+
+    // جو بارکوڈ موجود ہی نہ ہو اس کی پرائس شو نہیں ہوگی، اور 5 سیکنڈ بعد ٹائپ شدہ ٹیکسٹ ڈیلیٹ ہو جائے گا
+    if (!product) {
+      if (statusEl) statusEl.textContent = isEnter ? "Barcode Not Found" : "";
+      scheduleInputAutoDelete();
+      return;
+    }
+
+    if (clearPriceTimer) clearTimeout(clearPriceTimer);
+    if (clearInputTimer) clearTimeout(clearInputTimer);
+
+    if (statusEl) statusEl.textContent = "";
+    if (nameEl) nameEl.textContent = product.name;
+    if (priceEl) priceEl.textContent = formatMoney(product.sell_price);
+
+    if (inp) inp.value = "";
+    focusScannerInput();
+
+    clearPriceTimer = setTimeout(() => {
+      resetPriceDisplay();
+    }, 5000);
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    await loadProducts();
+    resetPriceDisplay();
+
+    const inp = document.getElementById("scan-barcode-input");
+    if (inp) {
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleBarcodeScanOrType(inp.value, true);
+        }
+      });
+
+      inp.addEventListener("input", () => {
+        const val = inp.value.trim();
+        if (!val) {
+          if (clearInputTimer) {
+            clearTimeout(clearInputTimer);
+            clearInputTimer = null;
+          }
+          if (document.getElementById("price-status")) {
+            document.getElementById("price-status").textContent = "";
+          }
+          return;
+        }
+
+        scheduleInputAutoDelete();
+
+        if (val.length >= 4) {
+          const exact = findExistingProductByBarcode(val);
+          if (exact) {
+            handleBarcodeScanOrType(val, false);
+          }
+        }
+      });
+    }
+
+    document.addEventListener("click", () => {
+      focusScannerInput();
+    });
+  });
+</script>
+</body>
+</html>

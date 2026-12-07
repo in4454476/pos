@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Print Settings - Shop POS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell no-print">
+  <aside class="sidebar">
+    <div class="brand">TUCK SHOP POS</div>
+    <nav class="tabs">
+      <a href="index.html" class="tab-btn">Counter</a>
+      <a href="inventory.html" class="tab-btn">Inventory</a>
+      <a href="expenses.html" class="tab-btn">Expenses</a>
+      <a href="reports.html" class="tab-btn">Reports</a>
+      <a href="settings.html" class="tab-btn active">Print Settings</a>
+    </nav>
+    <div id="sidebar-datetime" class="sidebar-footer" aria-live="polite">
+      <div id="sidebar-time" class="sidebar-time">--:--:--</div>
+      <div id="sidebar-date" class="sidebar-date">----/--/--</div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <section id="tab-settings" class="tab-content active">
+      <div class="card">
+        <h3>Shop &amp; Multi-Printer Settings</h3>
+        <form id="settings-form" onsubmit="savePrintSettings(event)" style="display:flex; flex-direction:column; gap:14px; max-width:720px;">
+
+          <div class="field-group">
+            <label for="set-shop-name" class="field-hint">Shop Name</label>
+            <input type="text" id="set-shop-name" placeholder="Shop Name" required>
+          </div>
+
+          <div class="field-group">
+            <label for="set-shop-phone" class="field-hint">Phone Number</label>
+            <input type="text" id="set-shop-phone" placeholder="Phone Number">
+          </div>
+
+          <div class="field-group">
+            <label for="set-shop-email" class="field-hint">Email Address</label>
+            <input type="email" id="set-shop-email" placeholder="Email Address">
+          </div>
+
+          <div class="field-group">
+            <label for="set-currency-sign" class="field-hint">Currency Symbol</label>
+            <input type="text" id="set-currency-sign" value="$" placeholder="Currency (e.g. $ , Rs)">
+          </div>
+
+          <div class="field-group">
+            <label for="set-currency-pos" class="field-hint">Currency Position</label>
+            <select id="set-currency-pos">
+              <option value="before">Before Amount ($ 100)</option>
+              <option value="after">After Amount (100 $)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="set-shop-address" class="field-hint">Street Address</label>
+            <input type="text" id="set-shop-address" placeholder="Street Address">
+          </div>
+
+          <div class="field-group">
+            <label for="set-shop-city" class="field-hint">City</label>
+            <input type="text" id="set-shop-city" placeholder="City">
+          </div>
+
+          <div class="field-group">
+            <label for="set-shop-state" class="field-hint">State / Province</label>
+            <input type="text" id="set-shop-state" placeholder="State / Province">
+          </div>
+
+          <div class="field-group">
+            <label for="set-shop-zip" class="field-hint">Postal / Zip Code</label>
+            <input type="text" id="set-shop-zip" placeholder="Postal / Zip Code">
+          </div>
+
+          <div class="field-group">
+            <label for="set-shop-country" class="field-hint">Country</label>
+            <input type="text" id="set-shop-country" placeholder="Country">
+          </div>
+
+          <hr style="width:100%; border:none; border-top:1.5px solid #e2d4be; margin:6px 0;">
+          <h4 style="margin:0; color:#2e1d13;">1. Receipt Printer (80mm / 56mm)</h4>
+
+          <div class="field-group">
+            <label for="set-receipt-printer-name" class="field-hint">Receipt Printer Name (Optional Label)</label>
+            <input type="text" id="set-receipt-printer-name" placeholder="e.g. POS-80 Thermal Printer">
+          </div>
+
+          <div class="field-group">
+            <label for="set-receipt-size" class="field-hint">Receipt Paper Size</label>
+            <select id="set-receipt-size" onchange="applyPrintSizes()">
+              <option value="80mm">Thermal 80mm</option>
+              <option value="56mm">Thermal 56mm</option>
+              <option value="58mm">Thermal 58mm</option>
+              <option value="A4">Standard A4</option>
+            </select>
+          </div>
+
+          <hr style="width:100%; border:none; border-top:1.5px solid #e2d4be; margin:6px 0;">
+          <h4 style="margin:0; color:#2e1d13;">2. Barcode Sticker Printer</h4>
+
+          <div class="field-group">
+            <label for="set-sticker-printer-name" class="field-hint">Barcode Sticker Printer Name (Optional Label)</label>
+            <input type="text" id="set-sticker-printer-name" placeholder="e.g. Xprinter / TSC Barcode Printer">
+          </div>
+
+          <div class="field-group">
+            <label for="set-sticker-size" class="field-hint">Barcode Sticker Size</label>
+            <select id="set-sticker-size" onchange="applyPrintSizes()">
+              <option value="50x25">50mm × 25mm</option>
+              <option value="38x25">38mm × 25mm</option>
+              <option value="A4">A4 Sheet Labels</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="set-sticker-price" class="field-hint">Show Price on Sticker</label>
+            <select id="set-sticker-price">
+              <option value="1">Show Price on Sticker</option>
+              <option value="0">Hide Price on Sticker</option>
+            </select>
+          </div>
+
+          <hr style="width:100%; border:none; border-top:1.5px solid #e2d4be; margin:6px 0;">
+
+          <!-- Shop Logo Upload & Preview -->
+          <div class="field-group">
+            <label for="set-shop-logo" class="field-hint">Shop Logo (PNG / JPG / WEBP)</label>
+            <input type="file" id="set-shop-logo" accept="image/*" onchange="handleShopLogoUpload(event)">
+            <div class="row-gap mt" style="align-items:center;">
+              <img id="set-logo-preview" src="" alt="Shop Logo Preview" style="max-height:64px;max-width:140px;object-fit:contain;display:none;border:1px solid #ccc;padding:4px;border-radius:6px;">
+              <button type="button" id="btn-remove-logo" class="btn sm danger" style="display:none;" onclick="removeShopLogo()">Remove Logo</button>
+            </div>
+          </div>
+
+          <div class="row-gap mt" style="flex-wrap:wrap;">
+            <button type="submit" class="btn primary">Save Settings</button>
+            
+            <button type="button" class="btn warn" onclick="downloadDatabaseBackup()">Download Backup (.db)</button>
+            <button type="button" class="btn success" onclick="triggerRestoreBackup()">Upload / Restore Backup</button>
+            <input type="file" id="restore-backup-file" accept=".db,.sqlite,.sqlite3,.sql" style="display:none;" onchange="handleRestoreBackupFile(event)">
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- RECEIPT PRINT TEMPLATE -->
+<div id="receipt" class="receipt">
+  <div class="center">
+    <img id="r-logo" src="" alt="Shop Logo" style="max-height:48px;max-width:100%;object-fit:contain;display:none;margin:0 auto 6px;">
+    <strong id="r-shop">SHOP RECEIPT</strong>
+    <div id="r-contact"></div>
+    <div id="r-address"></div>
+  </div>
+  <div id="r-meta"></div>
+  <hr>
+  <div id="r-items"></div>
+  <hr>
+  <div id="r-totals"></div>
+  <div class="center mt">Thank You!</div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
